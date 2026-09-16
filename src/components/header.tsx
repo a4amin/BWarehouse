@@ -1,0 +1,137 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Heart,
+  Mail,
+  Phone,
+  Plus,
+  Bell,
+  Menu,
+  X,
+  UserRound,
+  LogOut,
+} from "lucide-react";
+import type { User } from "@/lib/types";
+import { api } from "@/lib/client";
+export function Header({ user }: { user: User | null }) {
+  const [open, setOpen] = useState(false),
+    [error, setError] = useState("");
+  async function logout() {
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  return (
+    <>
+      <div className="topbar">
+        <div className="shell topbar-inner">
+          <span>A community connected. A little further, together.</span>
+          <div>
+            <a href="mailto:info@bakhtar.org.au">
+              <Mail size={13} /> info@bakhtar.org.au
+            </a>
+            <a href="tel:0397032555">
+              <Phone size={13} /> (03) 9703 2555
+            </a>
+            <a href="https://bakhtar.org.au">
+              Visit Bakhtar <ArrowUpRight size={13} />
+            </a>
+          </div>
+        </div>
+      </div>
+      <header className="header">
+        <div className="shell header-inner">
+          <Link
+            href="/"
+            className="brand"
+            aria-label="Bakhtar Virtual Warehouse home"
+          >
+            <img src="/bakhtar-logo.png" alt="Bakhtar Community Organisation" />
+            <span className="brand-divider" />
+            <span>
+              Virtual
+              <br />
+              <strong>Warehouse</strong>
+            </span>
+          </Link>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            <Link href="/" className="nav-market">
+              Marketplace
+            </Link>
+            <Link href="/how-it-works">How it works</Link>
+            <a href="https://bakhtar.org.au/about-us/">
+              About Bakhtar <ArrowUpRight size={12} />
+            </a>
+          </nav>
+          <div className="header-actions">
+            <Link
+              className="icon-button saved-header"
+              href="/saved"
+              aria-label="Saved items"
+            >
+              <Heart size={20} />
+            </Link>
+            {user && (
+              <Link
+                className="icon-button"
+                href="/notifications"
+                aria-label="Notifications"
+              >
+                <Bell size={20} />
+              </Link>
+            )}
+            <Link
+              className="account-link"
+              href={user ? "/dashboard" : "/sign-in"}
+            >
+              <UserRound size={18} />
+              <span>{user ? user.name.split(" ")[0] : "Sign in"}</span>
+            </Link>
+            <Link className="button button-primary sell-header" href="/sell">
+              <Plus size={17} /> List an item
+            </Link>
+            <button
+              className="icon-button mobile-menu"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <nav className="mobile-nav" aria-label="Mobile navigation">
+            <Link href="/" onClick={() => setOpen(false)}>
+              Marketplace
+            </Link>
+            <Link href="/how-it-works" onClick={() => setOpen(false)}>
+              How it works
+            </Link>
+            <Link href="/saved" onClick={() => setOpen(false)}>
+              Saved items
+            </Link>
+            <Link href="/sell" onClick={() => setOpen(false)}>
+              List an item
+            </Link>
+            {user && (
+              <button onClick={logout}>
+                <LogOut size={16} /> Sign out
+              </button>
+            )}
+          </nav>
+        )}
+      </header>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}

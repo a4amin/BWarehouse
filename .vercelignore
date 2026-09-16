@@ -1,0 +1,5 @@
+.env*
+.git/
+.local/
+test-results/
+playwright-report/
