@@ -11,7 +11,6 @@ const keys = [
   "SMTP_PORT",
   "SMTP_USER",
   "SMTP_PASSWORD",
-  "SMTP_FROM",
   "SUPERADMIN_EMAILS",
   "APP_URL",
 ];

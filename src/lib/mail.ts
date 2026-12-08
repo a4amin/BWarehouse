@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { db } from "./db";
+import { warehouseEmail } from "./email-template";
 export function transport() {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASSWORD)
     throw new Error("SMTP_NOT_CONFIGURED");
@@ -14,14 +15,22 @@ export function transport() {
     socketTimeout: 15000,
   });
 }
-export async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(
+  to: string,
+  subject: string,
+  message: string,
+  code?: string,
+) {
   const mail = transport();
   try {
     await mail.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      from: {
+        name: "Bakhtar Online Warehouse",
+        address: process.env.SMTP_USER!,
+      },
       to,
       subject,
-      text: `${text}\n\nBakhtar Online Warehouse\n${process.env.APP_URL || ""}\nNever share your sign-in code.`,
+      ...warehouseEmail(subject, message, code),
     });
   } finally {
     mail.close();

@@ -26,7 +26,8 @@ export const POST = route(async (request) => {
     await sendEmail(
       input.email,
       "Your Bakhtar sign-in code",
-      `Your sign-in code is ${code}.\n\nIt expires in 10 minutes. If you did not request this code, ignore this email.`,
+      "This code expires in 10 minutes. Never share it with anyone.\n\nIf you didn’t request a code, you can ignore this email.",
+      code,
     );
   } catch (e) {
     await db()`delete from warehouse.otp_challenges where id=${id}`;

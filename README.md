@@ -52,7 +52,6 @@ Required production environment variables:
 | `SMTP_PORT`         | `465`                                                 |
 | `SMTP_USER`         | Sender mailbox                                        |
 | `SMTP_PASSWORD`     | Mailbox password; secret                              |
-| `SMTP_FROM`         | Sender display name and mailbox                       |
 | `SUPERADMIN_EMAILS` | Comma-separated approved administrator emails; secret |
 | `APP_URL`           | Canonical HTTPS production URL                        |
 
@@ -60,7 +59,7 @@ Required production environment variables:
 
 Run database migrations before deploying code that requires schema changes. `vercel.json` retries pending email notifications daily at 22:00 UTC, within the Hobby cron schedule. Normal transaction notifications send immediately through `next/server`'s `after()`; failures remain in the outbox and retry on the next transaction or daily cron, up to eight attempts. Monitor unsent notifications (`emailed_at is null`) when operating the site.
 
-To add a Bakhtar subdomain, add the chosen hostname in Vercel Domains, apply the exact DNS records Vercel supplies, then update `APP_URL` and redeploy. The existing WordPress site at `bakhtar.org.au` is unchanged; link its Virtual Warehouse navigation item to the new app. Hosting the app under a WordPress path requires a reverse proxy and is not configured by this repository.
+To add a Bakhtar subdomain, add the chosen hostname in Vercel Domains, apply the exact DNS records Vercel supplies, then update `APP_URL` and redeploy. The existing WordPress site at `bakhtar.org.au` is unchanged; link its Online Warehouse navigation item to the new app. Hosting the app under a WordPress path requires a reverse proxy and is not configured by this repository.
 
 ## Validation
 
