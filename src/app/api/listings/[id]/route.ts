@@ -33,7 +33,7 @@ export const PATCH = route(async (request) => {
       await sql`update warehouse.listings set status='archived',updated_at=now() where id=${id}`;
     } else if (body.action === "approve" || body.action === "reject") {
       if (user.role !== "superadmin")
-        throw new HttpError(403, "SuperAdmin access required.");
+        throw new HttpError(403, "Admin access required.");
       if (listing.status !== "pending")
         throw new HttpError(409, "This listing is no longer awaiting review.");
       const note =

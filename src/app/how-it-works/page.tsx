@@ -45,58 +45,66 @@ export default function HowItWorks() {
       <div className="notice">
         All donated items are free. Arrange collection directly with the donor.
       </div>
-      <section className="faq">
-        <h2>A few helpful things to know</h2>
+      <section className="faq" aria-labelledby="warehouse-questions">
+        <h2 id="warehouse-questions">Q &amp; A</h2>
         <details>
           <summary>How do I sign in?</summary>
           <p>
-            Sign in with your registered email address. If you’re new, register
-            as a Receiver or Donor. We’ll send a six-digit code from
-            bakhtar@zlink.com.au that expires after 10 minutes.
+            To register, enter your name and email, then select Donor or
+            Receiver. If you already have an account, sign in with your
+            registered email address. We’ll send you a six-digit code that
+            expires in 10 minutes.
           </p>
         </details>
         <details>
           <summary>What information is public?</summary>
           <p>
-            Your listing, first and last name as provided, state, suburb and
-            postcode are visible to warehouse visitors. Your email is shared
-            with the other party after a collection request. Exact collection
-            details are only visible to the receiver, donor and SuperAdmin. Keep
-            your home address and phone number out of public listings.
+            Visitors can see your listing, the name you provide, your state,
+            suburb and postcode. We share your email address with the other
+            party only after a collection request is made. Collection details
+            are visible only to the Donor, Receiver and Admin. For your privacy,
+            keep your home address and phone number out of public listings.
           </p>
         </details>
         <details>
           <summary>Can I cancel a request?</summary>
           <p>
-            Yes. Before completion, open My requests and cancel your request.
-            The item becomes available again. Donors can also cancel if the
-            collection cannot go ahead.
+            Yes. Open My requests to cancel before collection is complete.
+            Donors can also cancel if collection can’t go ahead. Cancelling
+            makes the item available again.
           </p>
         </details>
         <details>
-          <summary>How do I stay safe?</summary>
+          <summary>Safe Giving &amp; Receiving</summary>
           <p>
-            Meet in a suitable place and bring someone along if you need help
-            collecting. Never share your sign-in code. If a listing concerns
-            you, contact Bakhtar at info@bakhtar.org.au with the item link.
+            Our community is built on respect and trust. Protect your personal
+            information, never share your sign-in code, and arrange collection
+            in a safe place. If you have concerns about a listing or a user,
+            contact Bakhtar at{" "}
+            <a href="mailto:info@bakhtar.org.au">info@bakhtar.org.au</a> and
+            include the item link if available.
           </p>
         </details>
         <details>
-          <summary>What can I list?</summary>
+          <summary>What Can I Donate?</summary>
           <p>
-            List safe everyday goods you own and have the right to donate:
-            furniture, household items, clothing, books and similar goods. Do
-            not list weapons, alcohol, medicines, illegal goods, recalled
-            products or unsafe items. Bakhtar may decline or remove unsuitable
-            listings.
+            You can donate clean, safe and usable items you have the right to
+            give away, such as furniture, household goods, clothing, books, toys
+            and other everyday essentials.
+          </p>
+          <p>
+            <strong>Do not list</strong> weapons, alcohol, medicines, illegal
+            items, recalled products or anything unsafe. Bakhtar may decline or
+            remove unsuitable listings to help keep the community safe.
           </p>
         </details>
         <details>
           <summary>Who manages the warehouse?</summary>
           <p>
-            Bakhtar’s SuperAdmin reviews listings and can view collection
-            requests and receiver and donor accounts. Contact
-            info@bakhtar.org.au for account help or warehouse concerns.
+            Bakhtar’s Admin reviews listings and can view collection requests
+            and Donor and Receiver accounts. Contact{" "}
+            <a href="mailto:info@bakhtar.org.au">info@bakhtar.org.au</a> for
+            account help or warehouse concerns.
           </p>
         </details>
       </section>

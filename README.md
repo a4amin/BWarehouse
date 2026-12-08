@@ -6,9 +6,9 @@ A responsive community donation warehouse for Bakhtar Community Organisation, de
 
 - **Receivers:** browse, filter, save items, request collection, view requests and cancel uncompleted requests.
 - **Donors:** upload item photos, create or edit donations, confirm collection details and mark items collected.
-- **SuperAdmin:** approve or return listings for changes, archive listings, view collection requests and receiver/donor accounts, and suspend or restore accounts.
+- **Admin:** approve or return listings for changes, archive listings, view collection requests and Donor and Receiver accounts, and suspend or restore accounts.
 
-Sign-in uses six-digit email codes delivered over Hostinger SMTP. SuperAdmin assignment is server-controlled by `SUPERADMIN_EMAILS`; it cannot be requested by public registration. Existing accounts keep their role on subsequent sign-ins. The configured first SuperAdmin is `bakhtar@zlink.com.au`.
+Sign-in uses six-digit email codes delivered over Hostinger SMTP. The server assigns the Admin role from `SUPERADMIN_EMAILS`. Existing accounts keep their role on subsequent sign-ins. The first configured Admin is `bakhtar@zlink.com.au`.
 
 **All listings are donations.** A request reserves an item, cancellation makes it available again, and completion marks it collected. The donor and receiver can see each other’s email after a request so they can coordinate collection.
 
@@ -30,7 +30,7 @@ Open `http://localhost:3000`. The homepage links to `/donate` for offering an it
 
 Use the Supabase **transaction pooler** connection string (port 6543), with `prepare: false`. Direct Supabase addresses can be IPv6-only. Connections verify the TLS certificate and hostname. Supply Supabase's official CA certificate through `DATABASE_CA` when needed; never disable certificate verification.
 
-The numbered SQL files in `database/` create and update the isolated `warehouse` schema. Migrations preserve existing records and can be reapplied. Legacy listings with a price stay out of public browsing until the donor resubmits them as donations. It also creates/promotes the explicitly configured SuperAdmin emails. Changes to that allowlist do not automatically revoke an existing admin role; role removal must be performed deliberately in the database.
+The numbered SQL files in `database/` create and update the isolated `warehouse` schema. Migrations preserve existing records and can be reapplied. Legacy listings with a price stay out of public browsing until the donor resubmits them as donations. The migration script creates or promotes accounts for the configured Admin email addresses. Revoking an existing Admin role requires a separate database update.
 
 All data access is through server routes. The schema is not exposed through Supabase's Data API. RLS is enabled and `PUBLIC` schema/table privileges are revoked. The configured server database role must own this private schema or have the required privileges; no database key or connection string is sent to the browser.
 
@@ -83,6 +83,6 @@ The GitHub Actions workflow runs type checking, isolated tests and a production 
 
 - Logo/icon: Bakhtar's existing website.
 - Fonts: self-hosted DM Sans and Manrope from Google Fonts, with their open font licences in `public/fonts`.
-- Editorial hero and explicitly labelled examples: Unsplash image URLs; real listings use only seller uploads.
-- Account and collection request information is private to its owner/participants and SuperAdmin. Public listings display the donor’s supplied name, state, suburb and postcode. Collection addresses are private to request participants and SuperAdmin.
+- The homepage and labelled preview use Unsplash images. Published listings use photos uploaded by donors.
+- Account and collection request information is private to its owner or participants and the Admin. Public listings display the donor’s supplied name, state, suburb and postcode. Collection addresses are private to request participants and the Admin.
 - Administrators should manage backups/retention in Supabase and periodically review delivery failures and database storage. Collection views return the most recent 200 records; account management returns the first 1,000 accounts. Add server-side pagination before exceeding those operational limits.

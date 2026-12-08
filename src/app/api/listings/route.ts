@@ -28,7 +28,7 @@ export const POST = route(async (request) => {
     const [created] =
       await sql`insert into warehouse.listings(seller_id,title,description,price_cents,category,condition,suburb,postcode,state) values (${user.id},${input.title},${input.description},0,${input.category},${input.condition},${input.suburb},${input.postcode},${input.state}) returning id`;
     await sql`update warehouse.images set listing_id=${created.id} where id in ${sql(input.images)}`;
-    await sql`insert into warehouse.notifications(user_id,subject,body) select id,'New listing to review',${`${input.title} is waiting for approval. Open your SuperAdmin dashboard to review it.`} from warehouse.users where role='superadmin' and not suspended`;
+    await sql`insert into warehouse.notifications(user_id,subject,body) select id,'New listing to review',${`${input.title} is waiting for approval. Open your Admin dashboard to review it.`} from warehouse.users where role='superadmin' and not suspended`;
     return created;
   });
   after(flushNotifications);

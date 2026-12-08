@@ -21,7 +21,7 @@ export const PATCH = route(async (request) => {
       await sql`select role from warehouse.users where id=${id} for update`;
     if (!user) throw new HttpError(404, "Account not found.");
     if (user.role === "superadmin" || admin.id === id)
-      throw new HttpError(400, "SuperAdmin accounts cannot be suspended here.");
+      throw new HttpError(400, "Admin accounts cannot be suspended here.");
     await sql`update warehouse.users set suspended=${body.suspended} where id=${id}`;
     if (body.suspended)
       await sql`delete from warehouse.sessions where user_id=${id}`;

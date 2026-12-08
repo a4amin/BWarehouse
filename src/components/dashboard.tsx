@@ -115,11 +115,7 @@ export function Dashboard({ user }: { user: User }) {
       <div className="page-heading">
         <div>
           <div className="eyebrow red">
-            {admin
-              ? "SUPERADMIN"
-              : seller
-                ? "DONOR ACCOUNT"
-                : "RECEIVER ACCOUNT"}
+            {admin ? "ADMIN" : seller ? "DONOR ACCOUNT" : "RECEIVER ACCOUNT"}
           </div>
           <h1>
             {admin
