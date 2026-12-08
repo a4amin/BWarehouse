@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowUpRight,
   Heart,
   Mail,
   Phone,
-  Plus,
   Bell,
   Menu,
   X,
@@ -16,6 +16,12 @@ import {
 import type { User } from "@/lib/types";
 import { api } from "@/lib/client";
 export function Header({ user }: { user: User | null }) {
+  const pathname = usePathname();
+  const navigation = [
+    { href: "/donate", label: "Donate" },
+    { href: "/receive", label: "Receive" },
+    { href: "/how-it-works", label: "How it works" },
+  ];
   const [open, setOpen] = useState(false),
     [error, setError] = useState("");
   async function logout() {
@@ -60,10 +66,15 @@ export function Header({ user }: { user: User | null }) {
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
-            <Link href="/" className="nav-market">
-              Donations
-            </Link>
-            <Link href="/how-it-works">How it works</Link>
+            {navigation.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
             <a href="https://bakhtar.org.au/about-us/">
               About Bakhtar <ArrowUpRight size={12} />
             </a>
@@ -92,9 +103,6 @@ export function Header({ user }: { user: User | null }) {
               <UserRound size={18} />
               <span>{user ? user.name.split(" ")[0] : "Sign in"}</span>
             </Link>
-            <Link className="button button-primary sell-header" href="/sell">
-              <Plus size={17} /> Donate an item
-            </Link>
             <button
               className="icon-button mobile-menu"
               onClick={() => setOpen(!open)}
@@ -107,17 +115,18 @@ export function Header({ user }: { user: User | null }) {
         </div>
         {open && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
-            <Link href="/" onClick={() => setOpen(false)}>
-              Donations
-            </Link>
-            <Link href="/how-it-works" onClick={() => setOpen(false)}>
-              How it works
-            </Link>
+            {navigation.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {label}
+              </Link>
+            ))}
             <Link href="/saved" onClick={() => setOpen(false)}>
               Saved items
-            </Link>
-            <Link href="/sell" onClick={() => setOpen(false)}>
-              Donate an item
             </Link>
             {user && (
               <button onClick={logout}>

@@ -45,7 +45,7 @@ export function ItemDetail({
   return (
     <main id="main" className="page-shell">
       <div className="breadcrumbs">
-        <Link href={demo ? "/?preview=1" : "/"}>Donations</Link>
+        <Link href={demo ? "/receive?preview=1" : "/receive"}>Receive</Link>
         <ChevronRight size={12} />
         <span>{item.category}</span>
         <ChevronRight size={12} />
@@ -123,7 +123,7 @@ export function ItemDetail({
               </Link>
             </div>
           ) : demo ? (
-            <Link className="button button-primary full-width" href="/">
+            <Link className="button button-primary full-width" href="/receive">
               Browse live items <ArrowRight size={16} />
             </Link>
           ) : !user ? (

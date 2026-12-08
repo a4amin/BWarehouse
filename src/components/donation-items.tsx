@@ -10,7 +10,6 @@ import {
   SlidersHorizontal,
   X,
   HandHeart,
-  Recycle,
   PackageOpen,
   LoaderCircle,
 } from "lucide-react";
@@ -26,7 +25,7 @@ import {
 } from "@/lib/types";
 import { categoryIcons } from "./icons";
 import { api } from "@/lib/client";
-export function Marketplace({
+export function DonationItems({
   initialListings,
   user,
   demo = false,
@@ -183,93 +182,30 @@ export function Marketplace({
       {demo && (
         <div className="preview-banner">
           Design preview · These are example items, not live listings.{" "}
-          <Link href="/">
-            Go to live warehouse <ArrowRight size={14} />
+          <Link href="/receive">
+            Browse live donations <ArrowRight size={14} />
           </Link>
         </div>
       )}
-      {!savedOnly && (
-        <section className="hero">
-          <div className="shell hero-grid">
-            <div className="hero-copy">
-              <div className="eyebrow">
-                <span /> Bakhtar Online Community Warehouse
-              </div>
-              <h1>Turning donations into meaningful support.</h1>
-              <p>
-                Providing essential household goods, furniture, clothing and
-                community resources to individuals and families who need them
-                most.
-              </p>
-              <div className="hero-actions">
-                <a className="button button-primary" href="#browse">
-                  Explore the warehouse <ArrowRight size={17} />
-                </a>
-                <Link className="text-link" href="/sell">
-                  Give your donation a new home <ArrowUp />
-                </Link>
-              </div>
-              <div className="hero-note">
-                <span className="small-heart">
-                  <HandHeart size={18} />
-                </span>{" "}
-                A little less waste. A lot more possibility.
-              </div>
-            </div>
-            <div className="hero-visual">
-              <div className="hero-photo">
-                <img
-                  src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=90"
-                  alt="A welcoming home with a comfortable sofa, natural wood and greenery"
-                  fetchPriority="high"
-                />
-                <div className="photo-caption">
-                  <span className="caption-dot" /> GOOD FINDS. BETTER
-                  CONNECTIONS.
-                </div>
-              </div>
-              <div className="community-stamp">
-                <HandHeart size={25} />
-                <span>
-                  From one home
-                  <br />
-                  <strong>to another.</strong>
-                </span>
-                <Heart className="stamp-heart" size={17} />
-              </div>
-              <span className="hero-cross">✳</span>
-            </div>
-          </div>
-        </section>
-      )}
-      <div className="trust-strip">
-        <div className="shell">
-          <span>
-            <HandHeart /> Community comes first
-          </span>
-          <span>
-            <Recycle /> More reuse. Less waste.
-          </span>
-          <Link href="/how-it-works">
-            A better way to donate and receive donations{" "}
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-      </div>
       <section className="shell market-section" id="browse">
-        <div className="section-title">
+        <div className="page-heading">
           <div>
-            <div className="eyebrow red">
-              {savedOnly ? "YOUR COLLECTION" : "FIND YOUR NEXT GOOD THING"}
+            <div className="breadcrumbs">
+              <Link href="/">Donate or receive</Link> /{" "}
+              {savedOnly ? "Saved items" : "Receive"}
             </div>
-            <h2>
-              {savedOnly ? "Saved for later" : "Explore the warehouse"}
-              <span className="heading-dot">.</span>
-            </h2>
+            <h1>{savedOnly ? "Saved for later" : "Receive donated items"}</h1>
+            <p>
+              {savedOnly
+                ? "Keep track of donations you’re interested in."
+                : "Browse free items and request one to arrange collection with the donor."}
+            </p>
           </div>
-          <span className="local-label">
-            <MapPin size={16} /> Local finds. Lasting impact.
-          </span>
+          {!savedOnly && (
+            <Link href="/how-it-works" className="button button-outline">
+              How collection works <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
         <div className="market-layout">
           <aside className={`filters ${filterOpen ? "filters-open" : ""}`}>
@@ -345,7 +281,7 @@ export function Marketplace({
               <p>
                 Help individuals and families access the essentials they need.
               </p>
-              <Link href="/sell">
+              <Link href="/donate">
                 Donate an item <Plus size={16} />
               </Link>
             </div>
@@ -384,7 +320,7 @@ export function Marketplace({
                 )}
               </span>
               <label>
-                Sort by{" "}
+                Listed{" "}
                 <select
                   aria-label="Listing date range"
                   value={period}
@@ -477,10 +413,10 @@ export function Marketplace({
                 ) : (
                   <Link
                     className="button button-primary"
-                    href={savedOnly ? "/" : "/sell"}
+                    href={savedOnly ? "/receive" : "/donate"}
                   >
                     {savedOnly
-                      ? "Browse the warehouse"
+                      ? "Browse donated items"
                       : "Donate the first item"}
                     <ArrowRight size={16} />
                   </Link>
@@ -501,46 +437,11 @@ export function Marketplace({
           </div>
         </div>
       </section>
-      <section className="shell community-banner">
-        <div className="community-icon">
-          <HandHeart size={42} />
-        </div>
-        <div>
-          <div className="eyebrow">
-            Generosity in action. Impact in every donation.
-          </div>
-          <h2>
-            More than donated items.
-            <br />A community committed to helping others.
-          </h2>
-          <p>
-            Every contribution helps provide practical support to individuals
-            and families facing hardship.
-          </p>
-        </div>
-        <Link href="/how-it-works" className="button button-white">
-          See how it works <ArrowRight size={17} />
-        </Link>
-      </section>
       {toast && (
         <div className="toast" role="status">
           {toast}
         </div>
       )}
     </main>
-  );
-}
-function ArrowUp() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="M7 17 17 7M7 7h10v10" />
-    </svg>
   );
 }

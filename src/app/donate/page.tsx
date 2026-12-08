@@ -3,9 +3,9 @@ import { currentUser } from "@/lib/auth";
 import { ListingForm } from "@/components/listing-form";
 import Link from "next/link";
 export const metadata = { title: "Donate an item" };
-export default async function SellPage() {
+export default async function DonatePage() {
   const user = await currentUser();
-  if (!user) redirect("/sign-in?role=donor&next=/sell");
+  if (!user) redirect("/sign-in?role=donor&next=/donate");
   if (user.role === "buyer")
     return (
       <main id="main" className="page-shell">

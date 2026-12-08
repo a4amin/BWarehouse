@@ -136,7 +136,7 @@ export function Dashboard({ user }: { user: User }) {
         </div>
         <div className="manage-actions" style={{ margin: 0 }}>
           {user.role !== "buyer" && (
-            <Link className="button button-primary" href="/sell">
+            <Link className="button button-primary" href="/donate">
               <Plus size={16} /> Donate an item
             </Link>
           )}
@@ -493,7 +493,7 @@ function ListingRow({
               {item.seller_id === user.id && (
                 <Link
                   className="button button-outline"
-                  href={`/sell/${item.id}`}
+                  href={`/donate/${item.id}`}
                 >
                   Edit & resubmit
                 </Link>
@@ -651,8 +651,8 @@ function Empty({ title, text }: { title: string; text: string }) {
       <PackageOpen size={38} />
       <h3>{title}</h3>
       <p>{text}</p>
-      <Link href="/" className="button button-outline">
-        Browse the warehouse <ArrowRight size={14} />
+      <Link href="/receive" className="button button-outline">
+        Browse donated items <ArrowRight size={14} />
       </Link>
     </div>
   );

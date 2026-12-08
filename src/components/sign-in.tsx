@@ -47,7 +47,7 @@ export function SignIn() {
         next && /^\/(?!\/)[a-zA-Z0-9/?=&_%.-]*$/.test(next)
           ? next
           : data.user.role === "buyer"
-            ? "/"
+            ? "/receive"
             : "/dashboard";
     } catch (e) {
       setError((e as Error).message);

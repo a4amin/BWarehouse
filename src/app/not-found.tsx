@@ -10,8 +10,8 @@ export default function NotFound() {
           The item may have been reserved, collected or removed. There could be
           another good find waiting for you.
         </p>
-        <Link href="/" className="button button-primary">
-          Back to the warehouse
+        <Link href="/receive" className="button button-primary">
+          Browse donated items
         </Link>
       </div>
     </main>

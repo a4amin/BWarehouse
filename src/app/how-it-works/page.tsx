@@ -100,9 +100,14 @@ export default function HowItWorks() {
           </p>
         </details>
       </section>
-      <Link className="button button-primary" href="/">
-        Find your next good thing <ArrowRight size={17} />
-      </Link>
+      <div className="warehouse-help-actions">
+        <Link className="button button-primary" href="/donate">
+          Donate an item <ArrowRight size={17} />
+        </Link>
+        <Link className="button button-outline" href="/receive">
+          Browse donated items <ArrowRight size={17} />
+        </Link>
+      </div>
     </main>
   );
 }

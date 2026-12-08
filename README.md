@@ -24,7 +24,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Open `http://localhost:3000`. The warehouse shows approved donation listings. `/?preview=1` is an explicitly labelled visual preview using sample items; sample records are never stored and cannot be requested or saved.
+Open `http://localhost:3000`. The homepage links to `/donate` for offering an item and `/receive` for browsing approved donations. `/receive?preview=1` is an explicitly labelled visual preview using sample items; sample records are never stored and cannot be requested or saved.
 
 ## Database
 

@@ -10,8 +10,8 @@ export default async function EditPage({
 }) {
   const { id } = await params,
     user = await currentUser();
-  if (!user) redirect("/sign-in");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!user) redirect(`/sign-in?next=/donate/${id}`);
   const [item] = await db()<
     Listing[]
   >`select l.*,coalesce((select array_agg('/api/images/'||i.id order by i.created_at) from warehouse.images i where i.listing_id=l.id),'{}') as images from warehouse.listings l where l.id=${id} and l.seller_id=${user.id}`;

@@ -102,9 +102,9 @@ export function ListingForm({ item }: { item?: Listing }) {
   return (
     <main id="main" className="page-shell">
       <div className="breadcrumbs">
-        <Link href="/">Donations</Link> /{" "}
+        <Link href="/">Donate or receive</Link> /{" "}
         <Link href="/dashboard">My listings</Link> /{" "}
-        {item ? "Edit item" : "List an item"}
+        {item ? "Edit donation" : "Donate an item"}
       </div>
       <div className="page-heading">
         <div>
