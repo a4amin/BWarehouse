@@ -16,10 +16,28 @@ test("schema, constraints, reservation uniqueness, rollback and RLS", async () =
     );
     const [buyer, seller] = users.rows;
     const listing = await db.query<{ id: string }>(
-      `insert into warehouse.listings(seller_id,title,description,price_cents,category,condition,suburb,postcode,status) values ($1,'Table','A table in good condition for the family',5000,'Furniture','Good','Hallam','3803','active') returning id`,
+      `insert into warehouse.listings(seller_id,title,description,price_cents,category,condition,suburb,postcode,status) values ($1,'Books','Books in good condition for the family',5000,'Books & hobbies','Good','Hallam','3803','active') returning id`,
       [seller.id],
     );
     const listingId = listing.rows[0].id;
+    const donations = await readFile(
+      new URL("../database/002_donations.sql", import.meta.url),
+      "utf8",
+    );
+    await db.exec(donations);
+    await db.exec(donations);
+    const migrated = await db.query(
+      `select category, state, price_cents from warehouse.listings where id=$1`,
+      [listingId],
+    );
+    assert.deepEqual(migrated.rows, [
+      { category: "Stationaries", state: "VIC", price_cents: 5000 },
+    ]);
+    const donation = await db.query(
+      `insert into warehouse.listings(seller_id,title,description,category,condition,suburb,postcode,state) values ($1,'Linens','Fresh bed linen in good condition','Bedding & linen','Good','Hobart','7000','TAS') returning state,price_cents`,
+      [seller.id],
+    );
+    assert.deepEqual(donation.rows, [{ state: "TAS", price_cents: 0 }]);
     await assert.rejects(
       db.query(
         `insert into warehouse.listings(seller_id,title,description,price_cents,category,condition,suburb,postcode) values ($1,'Bad','A test listing with a negative amount',-1,'Furniture','Good','Hallam','3803')`,

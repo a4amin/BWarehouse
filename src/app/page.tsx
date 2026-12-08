@@ -1,7 +1,7 @@
 import { Marketplace } from "@/components/marketplace";
 import { currentUser } from "@/lib/auth";
 import { getListings } from "@/lib/queries";
-import { demoListings } from "@/lib/demo";
+import { getDemoListings } from "@/lib/demo";
 import type { Listing } from "@/lib/types";
 export default async function Home({
   searchParams,
@@ -22,7 +22,7 @@ export default async function Home({
   }
   return (
     <Marketplace
-      initialListings={demo ? demoListings : listings}
+      initialListings={demo ? getDemoListings() : listings}
       user={user}
       demo={demo}
       unavailable={unavailable && !demo}

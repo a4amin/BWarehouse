@@ -5,11 +5,11 @@ import { currentUser } from "@/lib/auth";
 import "./globals.css";
 export const metadata: Metadata = {
   title: {
-    default: "Virtual Warehouse | Bakhtar Community",
-    template: "%s | Bakhtar Virtual Warehouse",
+    default: "Online Warehouse | Bakhtar Community",
+    template: "%s | Bakhtar Online Warehouse",
   },
   description:
-    "Buy, sell and give pre-loved items a new home. The community marketplace from Bakhtar, with cash on collection.",
+    "Donate or request essential household goods, furniture and clothing through the Bakhtar Online Community Warehouse.",
   icons: { icon: "/icon.png" },
 };
 export const dynamic = "force-dynamic";

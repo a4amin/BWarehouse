@@ -32,7 +32,7 @@ export function Notifications() {
         <div>
           <div className="eyebrow red">KEEPING YOU IN THE LOOP</div>
           <h1>Your notifications.</h1>
-          <p>Updates on your listings, purchase requests and collections.</p>
+          <p>Updates on your listings, donation requests and collections.</p>
         </div>
         <button
           className="button button-outline"

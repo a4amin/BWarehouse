@@ -142,15 +142,22 @@ try {
     title: `Integration fixture ${runTag}`,
     description:
       "An isolated integration test listing that will be removed after checks.",
-    price_cents: 2500,
-    category: "Furniture",
+    category: "Kitchenware",
     condition: "Good",
-    suburb: "Hallam",
-    postcode: "3803",
+    suburb: "Hobart",
+    postcode: "7000",
+    state: "TAS",
     images: [image.id],
   };
   // Never use image IDs uploaded by another account.
   await request("/api/listings", "POST", other.cookie, input, 400);
+  await request(
+    "/api/listings",
+    "POST",
+    seller.cookie,
+    { ...input, price_cents: 2500 },
+    400,
+  );
   const listing = (
     await request("/api/listings", "POST", seller.cookie, input, 201)
   ).data.listing;
@@ -173,6 +180,40 @@ try {
     action: "approve",
   });
   await request(`/api/listings/${listing.id}`);
+  for (const [state, period, matches] of [
+    ["TAS", "recent", true],
+    ["VIC", "all", false],
+  ]) {
+    const params = new URLSearchParams({
+      state,
+      period,
+      category: input.category,
+      q: runTag,
+    });
+    const { data } = await request(`/api/listings?${params}`);
+    assert.equal(
+      data.listings.some(
+        (item) =>
+          item.id === listing.id &&
+          item.state === "TAS" &&
+          !("price_cents" in item),
+      ),
+      matches,
+    );
+  }
+  await sql`update warehouse.listings set created_at=now()-interval '8 days' where id=${listing.id}`;
+  for (const [period, matches] of [
+    ["week", false],
+    ["two-weeks", true],
+  ]) {
+    const { data } = await request(
+      `/api/listings?period=${period}&q=${runTag}`,
+    );
+    assert.equal(
+      data.listings.some((item) => item.id === listing.id),
+      matches,
+    );
+  }
   await request("/api/saved", "POST", buyer.cookie, {
     listing_id: listing.id,
     saved: true,

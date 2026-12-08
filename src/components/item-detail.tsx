@@ -9,7 +9,7 @@ import {
   ChevronRight,
   LoaderCircle,
 } from "lucide-react";
-import { money, type Listing, type User } from "@/lib/types";
+import { type Listing, type User } from "@/lib/types";
 import { api } from "@/lib/client";
 export function ItemDetail({
   item,
@@ -45,7 +45,7 @@ export function ItemDetail({
   return (
     <main id="main" className="page-shell">
       <div className="breadcrumbs">
-        <Link href={demo ? "/?preview=1" : "/"}>Marketplace</Link>
+        <Link href={demo ? "/?preview=1" : "/"}>Donations</Link>
         <ChevronRight size={12} />
         <span>{item.category}</span>
         <ChevronRight size={12} />
@@ -53,7 +53,7 @@ export function ItemDetail({
       </div>
       {demo && (
         <div className="notice" style={{ marginBottom: 22 }}>
-          This is an example item in the design preview. It cannot be purchased.
+          This is an example donation in the design preview.
         </div>
       )}
       <div className="detail-layout">
@@ -81,18 +81,18 @@ export function ItemDetail({
         <div className="detail-copy">
           <div className="eyebrow red">{item.category}</div>
           <h1>{item.title}</h1>
-          <div className="detail-price">
-            {money(item.price_cents)}
-            {item.price_cents > 0 && <small>AUD · Cash on collection</small>}
-          </div>
           <div className="detail-meta">
             <span className="tag">{item.condition}</span>
             <span className="tag">
               <MapPin size={13} />
-              {item.suburb}, VIC {item.postcode}
+              {item.suburb}, {item.state} {item.postcode}
             </span>
             <span className={`status status-${item.status}`}>
-              {item.status === "active" ? "Available" : item.status}
+              {item.status === "active"
+                ? "Available"
+                : item.status === "sold"
+                  ? "Collected"
+                  : item.status}
             </span>
           </div>
           <p className="detail-description">{item.description}</p>
@@ -101,7 +101,7 @@ export function ItemDetail({
             <div>
               <strong>{item.seller_name}</strong>
               <p>
-                {demo ? "Example seller" : "Community seller"} · {item.suburb}
+                {demo ? "Example donor" : "Community donor"} · {item.suburb}
               </p>
             </div>
           </div>
@@ -115,11 +115,11 @@ export function ItemDetail({
               <CheckCircle2 size={23} />
               <h3 style={{ marginTop: 10 }}>Your request is on its way.</h3>
               <p>
-                The seller will confirm collection details. You’ll receive an
+                The donor will confirm collection details. You’ll receive an
                 email when they respond.
               </p>
               <Link className="button button-navy" href="/dashboard">
-                View my purchases <ArrowRight size={16} />
+                View my requests <ArrowRight size={16} />
               </Link>
             </div>
           ) : demo ? (
@@ -136,7 +136,7 @@ export function ItemDetail({
           ) : user.role === "buyer" && item.status === "active" ? (
             <form onSubmit={reserve} className="form-stack">
               <label className="field">
-                Message to the seller (optional)
+                Message to the donor (optional)
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -146,7 +146,8 @@ export function ItemDetail({
               </label>
               <p className="form-help" style={{ margin: 0 }}>
                 Requesting reserves this item for you and shares your name and
-                email with the seller. You can cancel from My purchases.
+                email with the donor to arrange collection. You can cancel from
+                My requests.
               </p>
               <button
                 className="button button-primary full-width"
@@ -161,14 +162,14 @@ export function ItemDetail({
               className="button button-outline full-width"
               href="/dashboard"
             >
-              Go to your {user.role === "buyer" ? "purchases" : "dashboard"}{" "}
+              Go to your {user.role === "buyer" ? "requests" : "dashboard"}{" "}
               <ArrowRight size={16} />
             </Link>
           )}
           <p className="safety-note">
             <ShieldCheck size={17} />
-            Check the item when you collect. Pay cash directly to the seller.
-            Bakhtar does not collect online payments.
+            Arrange a suitable collection place and time with the donor. All
+            donations are free.
           </p>
         </div>
       </div>

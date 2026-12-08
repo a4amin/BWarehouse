@@ -3,12 +3,40 @@ export const categories = [
   "Home & living",
   "Electronics",
   "Clothing",
-  "Kids & baby",
-  "Books & hobbies",
+  "Kids",
+  "Stationaries",
   "Garden & outdoor",
+  "Bedding & linen",
+  "Kitchenware",
+  "Appliances",
+  "Sports & recreation",
+  "Mobility aids",
   "Other",
 ] as const;
 export const conditions = ["New", "Like new", "Good", "Fair"] as const;
+export const states = {
+  ACT: "Australian Capital Territory",
+  NSW: "New South Wales",
+  NT: "Northern Territory",
+  QLD: "Queensland",
+  SA: "South Australia",
+  TAS: "Tasmania",
+  VIC: "Victoria",
+  WA: "Western Australia",
+} as const;
+export type AustralianState = keyof typeof states;
+export const stateCodes = Object.keys(states) as AustralianState[];
+export const listingPeriods = [
+  { value: "all", label: "All", days: 0 },
+  { value: "recent", label: "Recent", days: 3 },
+  { value: "week", label: "Last week", days: 7 },
+  { value: "two-weeks", label: "Last two weeks", days: 14 },
+  { value: "three-weeks", label: "Last three weeks", days: 21 },
+] as const;
+export function listingCutoff(period: string | null, now = Date.now()) {
+  const days = listingPeriods.find(({ value }) => value === period)?.days;
+  return days ? new Date(now - days * 86_400_000).toISOString() : null;
+}
 export type Role = "buyer" | "seller" | "superadmin";
 export type User = {
   id: string;
@@ -24,11 +52,11 @@ export type Listing = {
   seller_name: string;
   title: string;
   description: string;
-  price_cents: number;
   category: string;
   condition: string;
   suburb: string;
   postcode: string;
+  state: AustralianState;
   status: string;
   created_at: string;
   images: string[];
@@ -44,7 +72,6 @@ export type Purchase = {
   buyer_email: string;
   seller_name: string;
   seller_email: string;
-  price_cents: number;
   status: string;
   buyer_note: string;
   collection_details: string;
@@ -57,12 +84,3 @@ export type Notification = {
   read_at: string | null;
   created_at: string;
 };
-export function money(cents: number) {
-  return cents === 0
-    ? "Free"
-    : new Intl.NumberFormat("en-AU", {
-        style: "currency",
-        currency: "AUD",
-        maximumFractionDigits: cents % 100 ? 2 : 0,
-      }).format(cents / 100);
-}

@@ -11,7 +11,7 @@ export const POST = route(async (request) => {
     await db()`delete from warehouse.saved_items where user_id=${user.id} and listing_id=${id}`;
   else {
     const [listing] =
-      await db()`select l.id from warehouse.listings l join warehouse.users u on u.id=l.seller_id where l.id=${id} and l.status='active' and not u.suspended`;
+      await db()`select l.id from warehouse.listings l join warehouse.users u on u.id=l.seller_id where l.id=${id} and l.status='active' and l.price_cents=0 and not u.suspended`;
     if (!listing) throw new HttpError(404, "This item is no longer available.");
     await db()`insert into warehouse.saved_items(user_id,listing_id) values (${user.id},${id}) on conflict do nothing`;
   }

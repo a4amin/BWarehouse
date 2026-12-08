@@ -49,19 +49,19 @@ export function Header({ user }: { user: User | null }) {
           <Link
             href="/"
             className="brand"
-            aria-label="Bakhtar Virtual Warehouse home"
+            aria-label="Bakhtar Online Warehouse home"
           >
             <img src="/bakhtar-logo.png" alt="Bakhtar Community Organisation" />
             <span className="brand-divider" />
             <span>
-              Virtual
+              Bakhtar Online
               <br />
               <strong>Warehouse</strong>
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             <Link href="/" className="nav-market">
-              Marketplace
+              Donations
             </Link>
             <Link href="/how-it-works">How it works</Link>
             <a href="https://bakhtar.org.au/about-us/">
@@ -93,7 +93,7 @@ export function Header({ user }: { user: User | null }) {
               <span>{user ? user.name.split(" ")[0] : "Sign in"}</span>
             </Link>
             <Link className="button button-primary sell-header" href="/sell">
-              <Plus size={17} /> List an item
+              <Plus size={17} /> Donate an item
             </Link>
             <button
               className="icon-button mobile-menu"
@@ -108,7 +108,7 @@ export function Header({ user }: { user: User | null }) {
         {open && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
             <Link href="/" onClick={() => setOpen(false)}>
-              Marketplace
+              Donations
             </Link>
             <Link href="/how-it-works" onClick={() => setOpen(false)}>
               How it works
@@ -117,7 +117,7 @@ export function Header({ user }: { user: User | null }) {
               Saved items
             </Link>
             <Link href="/sell" onClick={() => setOpen(false)}>
-              List an item
+              Donate an item
             </Link>
             {user && (
               <button onClick={logout}>

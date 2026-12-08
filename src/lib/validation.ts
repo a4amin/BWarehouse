@@ -1,11 +1,16 @@
 import { z } from "zod";
-import { categories, conditions } from "./types";
+import { categories, conditions, stateCodes } from "./types";
 export const uuid = z.string().uuid();
-export const otpRequestSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(254),
-  name: z.string().trim().min(2).max(80),
-  role: z.enum(["buyer", "seller"]),
-});
+const email = z.string().trim().toLowerCase().email().max(254);
+export const otpRequestSchema = z.union([
+  z.object({ email, mode: z.literal("sign-in") }),
+  z.object({
+    email,
+    mode: z.literal("register").default("register"),
+    name: z.string().trim().min(2).max(80),
+    role: z.enum(["buyer", "seller"]),
+  }),
+]);
 export const otpVerifySchema = z.object({
   challengeId: uuid,
   code: z.string().regex(/^\d{6}$/),
@@ -14,11 +19,12 @@ export const listingSchema = z
   .object({
     title: z.string().trim().min(3).max(100),
     description: z.string().trim().min(20).max(5000),
-    price_cents: z.number().int().min(0).max(10000000),
+    price_cents: z.literal(0).optional(),
     category: z.enum(categories),
     condition: z.enum(conditions),
     suburb: z.string().trim().min(2).max(80),
     postcode: z.string().regex(/^\d{4}$/),
+    state: z.enum(stateCodes),
     images: z.array(uuid).min(1, "Add at least one photo").max(5),
   })
   .refine(

@@ -5,12 +5,12 @@ import { ArrowRight, HandHeart, LoaderCircle, Mail } from "lucide-react";
 import { api } from "@/lib/client";
 import type { User } from "@/lib/types";
 export function SignIn() {
-  const params = useSearchParams(),
+  const params = useSearchParams();
+  const joiningAsDonor = ["donor", "seller"].includes(params.get("role") || "");
+  const [mode, setMode] = useState(joiningAsDonor ? "register" : "sign-in"),
     [email, setEmail] = useState(""),
     [name, setName] = useState(""),
-    [role, setRole] = useState(
-      params.get("role") === "seller" ? "seller" : "buyer",
-    ),
+    [role, setRole] = useState(joiningAsDonor ? "seller" : "buyer"),
     [challenge, setChallenge] = useState(""),
     [code, setCode] = useState(""),
     [error, setError] = useState(""),
@@ -22,7 +22,9 @@ export function SignIn() {
     try {
       const data = await api<{ challengeId: string }>("/api/auth/request", {
         method: "POST",
-        body: JSON.stringify({ email, name, role }),
+        body: JSON.stringify(
+          mode === "register" ? { email, mode, name, role } : { email, mode },
+        ),
       });
       setChallenge(data.challengeId);
     } catch (e) {
@@ -56,28 +58,33 @@ export function SignIn() {
   return (
     <main id="main" className="auth-shell">
       <section className="auth-story">
-        <div className="eyebrow">WELCOME TO YOUR COMMUNITY</div>
+        <div className="eyebrow">
+          Welcome to the Bakhtar Community Warehouse
+        </div>
         <h1>
-          A good find.
-          <br />A fresh start.
+          Practical support.
           <br />
-          <span>A place to belong.</span>
+          Community care.
+          <br />
+          <span>Lasting impact.</span>
         </h1>
         <p>
-          Give useful things a new home and connect with the people around you.
+          Providing donated furniture, household goods, clothing and essential
+          resources to individuals and families in need.
         </p>
         <HandHeart size={55} strokeWidth={1} />
       </section>
       <section className="auth-form">
         <div>
-          <div className="eyebrow red">BAKHTAR VIRTUAL WAREHOUSE</div>
           <h2 style={{ marginTop: 15 }}>
-            {challenge ? "Check your inbox" : "Come on in."}
+            {challenge ? "Check your inbox" : "Register or sign in"}
           </h2>
           <p className="muted">
             {challenge
-              ? `We sent a six-digit code to ${email}. It expires in 10 minutes.`
-              : "Sign in or create an account with your email. No password to remember."}
+              ? mode === "sign-in"
+                ? `If ${email} is registered, you’ll receive a six-digit code. It expires in 10 minutes.`
+                : `We sent a six-digit code to ${email}. It expires in 10 minutes.`
+              : "Access donated resources, request support, or help others through sharing. Creating an account helps us connect community members with the resources and assistance they need."}
           </p>
           {error && (
             <div className="error" role="alert">
@@ -120,18 +127,50 @@ export function SignIn() {
             </form>
           ) : (
             <form className="form-stack" onSubmit={requestCode}>
-              <label className="field">
-                Your name
-                <input
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="First and last name"
-                  minLength={2}
-                  maxLength={80}
-                  required
-                />
-              </label>
+              <div
+                className="role-options"
+                aria-label="Account action"
+                role="group"
+              >
+                <button
+                  type="button"
+                  className={`button ${mode === "sign-in" ? "button-navy" : "button-outline"}`}
+                  aria-pressed={mode === "sign-in"}
+                  disabled={busy}
+                  onClick={() => {
+                    setMode("sign-in");
+                    setError("");
+                  }}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  className={`button ${mode === "register" ? "button-navy" : "button-outline"}`}
+                  aria-pressed={mode === "register"}
+                  disabled={busy}
+                  onClick={() => {
+                    setMode("register");
+                    setError("");
+                  }}
+                >
+                  Register
+                </button>
+              </div>
+              {mode === "register" && (
+                <label className="field">
+                  Your name
+                  <input
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="First and last name"
+                    minLength={2}
+                    maxLength={80}
+                    required
+                  />
+                </label>
+              )}
               <label className="field">
                 Email address
                 <input
@@ -144,34 +183,37 @@ export function SignIn() {
                   required
                 />
               </label>
-              <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend className="field" style={{ marginBottom: 8 }}>
-                  I’m joining as a
-                </legend>
-                <div className="role-options">
-                  <label className="role-option">
-                    <input
-                      type="radio"
-                      name="role"
-                      checked={role === "buyer"}
-                      onChange={() => setRole("buyer")}
-                    />{" "}
-                    Buyer
-                  </label>
-                  <label className="role-option">
-                    <input
-                      type="radio"
-                      name="role"
-                      checked={role === "seller"}
-                      onChange={() => setRole("seller")}
-                    />{" "}
-                    Seller
-                  </label>
-                </div>
-              </fieldset>
+              {mode === "register" && (
+                <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+                  <legend className="field" style={{ marginBottom: 8 }}>
+                    I’m joining as a
+                  </legend>
+                  <div className="role-options">
+                    <label className="role-option">
+                      <input
+                        type="radio"
+                        name="role"
+                        checked={role === "buyer"}
+                        onChange={() => setRole("buyer")}
+                      />{" "}
+                      Receiver
+                    </label>
+                    <label className="role-option">
+                      <input
+                        type="radio"
+                        name="role"
+                        checked={role === "seller"}
+                        onChange={() => setRole("seller")}
+                      />{" "}
+                      Donor
+                    </label>
+                  </div>
+                </fieldset>
+              )}
               <p className="form-help" style={{ margin: 0 }}>
-                Already have an account? Your existing account type will be
-                kept. SuperAdmins sign in with their approved email.
+                {mode === "register"
+                  ? "Already registered? Simply sign in using your email address."
+                  : "Enter your registered email address to receive a sign-in code."}
               </p>
               <button className="button button-primary" disabled={busy}>
                 {busy ? (
@@ -182,12 +224,13 @@ export function SignIn() {
                 Send sign-in code <ArrowRight size={16} />
               </button>
               <p className="form-help">
-                Your information is handled according to{" "}
+                We respect your privacy and handle personal information in
+                accordance with{" "}
                 <a href="https://bakhtar.org.au/wp-content/uploads/2025/08/Bakhtar-Privacy-Policy-2025.pdf">
                   Bakhtar’s privacy policy
                 </a>
-                . Your email is shared with the other party when you make a
-                purchase request.
+                . Your contact details may be shared when necessary to
+                coordinate the collection or delivery of donated items.
               </p>
             </form>
           )}

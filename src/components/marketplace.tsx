@@ -10,7 +10,6 @@ import {
   SlidersHorizontal,
   X,
   HandHeart,
-  ShieldCheck,
   Recycle,
   PackageOpen,
   LoaderCircle,
@@ -18,7 +17,10 @@ import {
 import {
   categories,
   conditions,
-  money,
+  states,
+  stateCodes,
+  listingPeriods,
+  listingCutoff,
   type Listing,
   type User,
 } from "@/lib/types";
@@ -40,15 +42,21 @@ export function Marketplace({
   const [listings, setListings] = useState(initialListings),
     [category, setCategory] = useState(""),
     [q, setQ] = useState(""),
-    [suburb, setSuburb] = useState(""),
+    [state, setState] = useState(""),
     [condition, setCondition] = useState(""),
-    [max, setMax] = useState(""),
-    [sort, setSort] = useState("newest");
+    [period, setPeriod] = useState("all");
+  const hasFilters = !!(
+    category ||
+    q ||
+    state ||
+    condition ||
+    period !== "all"
+  );
   const [filterOpen, setFilterOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(
       unavailable
-        ? "The marketplace is temporarily unavailable. Please try again shortly."
+        ? "The warehouse is temporarily unavailable. Please try again shortly."
         : "",
     ),
     [hasMore, setHasMore] = useState(initialListings.length === 24),
@@ -66,7 +74,8 @@ export function Marketplace({
       return;
     }
     if (demo) {
-      let data = initialListings.filter(
+      const cutoff = listingCutoff(period);
+      const data = initialListings.filter(
         (x) =>
           (!category || x.category === category) &&
           (!condition || x.condition === condition) &&
@@ -74,18 +83,9 @@ export function Marketplace({
             `${x.title} ${x.description}`
               .toLowerCase()
               .includes(q.toLowerCase())) &&
-          (!suburb ||
-            `${x.suburb} ${x.postcode}`
-              .toLowerCase()
-              .includes(suburb.toLowerCase())) &&
-          (max === "" || x.price_cents <= Number(max) * 100),
+          (!state || x.state === state) &&
+          (!cutoff || x.created_at >= cutoff),
       );
-      if (sort !== "newest")
-        data = [...data].sort((a, b) =>
-          sort === "price-asc"
-            ? a.price_cents - b.price_cents
-            : b.price_cents - a.price_cents,
-        );
       setListings(data);
       return;
     }
@@ -98,13 +98,11 @@ export function Marketplace({
         const params = new URLSearchParams({
           category,
           q,
-          suburb,
+          state,
           condition,
-          sort,
+          period,
           scope: savedOnly ? "saved" : "browse",
         });
-        if (max !== "")
-          params.set("max", String(Math.round(Number(max) * 100)));
         const data = await api<{ listings: Listing[]; hasMore: boolean }>(
           `/api/listings?${params}`,
           { signal: controller.signal },
@@ -123,30 +121,19 @@ export function Marketplace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [
-    category,
-    q,
-    suburb,
-    condition,
-    max,
-    sort,
-    demo,
-    initialListings,
-    savedOnly,
-  ]);
+  }, [category, q, state, condition, period, demo, initialListings, savedOnly]);
   async function more() {
     setBusy(true);
     try {
       const params = new URLSearchParams({
         category,
         q,
-        suburb,
+        state,
         condition,
-        sort,
+        period,
         scope: savedOnly ? "saved" : "browse",
         offset: String(listings.length),
       });
-      if (max !== "") params.set("max", String(Math.round(Number(max) * 100)));
       const data = await api<{ listings: Listing[]; hasMore: boolean }>(
         `/api/listings?${params}`,
       );
@@ -161,7 +148,7 @@ export function Marketplace({
   async function save(item: Listing) {
     if (demo) {
       setToast(
-        "Example listings cannot be saved. Browse the live marketplace to save items.",
+        "Example listings cannot be saved. Browse the live warehouse to save items.",
       );
       return;
     }
@@ -187,9 +174,9 @@ export function Marketplace({
   function clear() {
     setCategory("");
     setQ("");
-    setSuburb("");
+    setState("");
     setCondition("");
-    setMax("");
+    setPeriod("all");
   }
   return (
     <main id="main">
@@ -197,7 +184,7 @@ export function Marketplace({
         <div className="preview-banner">
           Design preview · These are example items, not live listings.{" "}
           <Link href="/">
-            Go to live marketplace <ArrowRight size={14} />
+            Go to live warehouse <ArrowRight size={14} />
           </Link>
         </div>
       )}
@@ -206,23 +193,20 @@ export function Marketplace({
           <div className="shell hero-grid">
             <div className="hero-copy">
               <div className="eyebrow">
-                <span /> THE BAKHTAR COMMUNITY MARKETPLACE
+                <span /> Bakhtar Online Community Warehouse
               </div>
-              <h1>
-                Pre-loved things.
-                <br />
-                <span>New beginnings.</span>
-              </h1>
+              <h1>Turning donations into meaningful support.</h1>
               <p>
-                Find what you need. Share what you don’t.
-                <br />A local marketplace with community at its heart.
+                Providing essential household goods, furniture, clothing and
+                community resources to individuals and families who need them
+                most.
               </p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#browse">
                   Explore the warehouse <ArrowRight size={17} />
                 </a>
                 <Link className="text-link" href="/sell">
-                  Give an item a new home <ArrowUp />
+                  Give your donation a new home <ArrowUp />
                 </Link>
               </div>
               <div className="hero-note">
@@ -266,11 +250,9 @@ export function Marketplace({
           <span>
             <Recycle /> More reuse. Less waste.
           </span>
-          <span>
-            <ShieldCheck /> Cash on collection
-          </span>
           <Link href="/how-it-works">
-            A better way to buy & sell <ArrowRight size={15} />
+            A better way to donate and receive donations{" "}
+            <ArrowRight size={15} />
           </Link>
         </div>
       </div>
@@ -326,26 +308,18 @@ export function Marketplace({
             </div>
             <div className="filter-fields">
               <label>
-                Location
-                <div className="input-icon">
-                  <MapPin size={16} />
-                  <input
-                    value={suburb}
-                    onChange={(e) => setSuburb(e.target.value)}
-                    placeholder="Suburb or postcode"
-                  />
-                </div>
-              </label>
-              <label>
-                Maximum price (AUD)
-                <input
-                  type="number"
-                  min="0"
-                  max="100000"
-                  placeholder="Any price"
-                  value={max}
-                  onChange={(e) => setMax(e.target.value)}
-                />
+                State
+                <select
+                  value={state}
+                  onChange={(e) => setState(e.target.value)}
+                >
+                  <option value="">All states and territories</option>
+                  {stateCodes.map((code) => (
+                    <option key={code} value={code}>
+                      {states[code]}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 Condition
@@ -359,13 +333,7 @@ export function Marketplace({
                   ))}
                 </select>
               </label>
-              <button
-                className={`free-filter ${max === "0" ? "active" : ""}`}
-                onClick={() => setMax(max === "0" ? "" : "0")}
-              >
-                <Heart size={15} /> Free items only <span className="switch" />
-              </button>
-              {(category || q || suburb || condition || max !== "") && (
+              {hasFilters && (
                 <button className="text-link" onClick={clear}>
                   Clear all filters <X size={14} />
                 </button>
@@ -373,18 +341,12 @@ export function Marketplace({
             </div>
             <div className="share-card">
               <HandHeart size={28} />
-              <h3>
-                Someone needs
-                <br />
-                what you no longer do.
-              </h3>
+              <h3>Your donation can make a real difference.</h3>
               <p>
-                Make a little space.
-                <br />
-                Make someone’s day.
+                Help individuals and families access the essentials they need.
               </p>
               <Link href="/sell">
-                List an item <Plus size={16} />
+                Donate an item <Plus size={16} />
               </Link>
             </div>
           </aside>
@@ -424,13 +386,15 @@ export function Marketplace({
               <label>
                 Sort by{" "}
                 <select
-                  aria-label="Sort listings"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
+                  aria-label="Listing date range"
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
                 >
-                  <option value="newest">Newest first</option>
-                  <option value="price-asc">Price: low to high</option>
-                  <option value="price-desc">Price: high to low</option>
+                  {listingPeriods.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -457,13 +421,7 @@ export function Marketplace({
                         loading="lazy"
                       />
                     </Link>
-                    <span
-                      className={`condition-badge ${item.price_cents === 0 ? "free-badge" : ""}`}
-                    >
-                      {item.price_cents === 0
-                        ? "Free to a good home"
-                        : item.condition}
-                    </span>
+                    <span className="condition-badge">{item.condition}</span>
                     <button
                       className={`save-button ${item.saved ? "is-saved" : ""}`}
                       aria-label={`${item.saved ? "Unsave" : "Save"} ${item.title}`}
@@ -477,12 +435,6 @@ export function Marketplace({
                     </button>
                   </div>
                   <div className="listing-info">
-                    <strong
-                      className={`listing-price ${item.price_cents === 0 ? "free-price" : ""}`}
-                    >
-                      {money(item.price_cents)}
-                      {item.price_cents > 0 && <small>AUD</small>}
-                    </strong>
                     <Link
                       href={
                         demo
@@ -494,7 +446,7 @@ export function Marketplace({
                     </Link>
                     <p>
                       <MapPin size={13} />
-                      {item.suburb}, VIC <span>·</span>{" "}
+                      {item.suburb}, {item.state} <span>·</span>{" "}
                       {demo ? "Example" : "Collection"}
                     </p>
                   </div>
@@ -505,20 +457,20 @@ export function Marketplace({
               <div className="empty-state">
                 <PackageOpen size={46} />
                 <h3>
-                  {q || category || suburb || max !== "" || condition
+                  {hasFilters
                     ? "No items match just yet"
                     : savedOnly
                       ? "Keep your favourites close"
-                      : "Every good find starts with someone sharing"}
+                      : "Every donation has the power to change a life."}
                 </h3>
                 <p>
-                  {q || category || suburb || max !== "" || condition
+                  {hasFilters
                     ? "Try another category or clear your filters."
                     : savedOnly
                       ? "Tap the heart on an item to save it here."
-                      : "Be the first to give an item a new home in the Bakhtar community."}
+                      : "Help provide essential items to individuals and families across our community."}
                 </p>
-                {q || category || suburb || max !== "" || condition ? (
+                {hasFilters ? (
                   <button className="button button-outline" onClick={clear}>
                     Clear filters
                   </button>
@@ -527,7 +479,9 @@ export function Marketplace({
                     className="button button-primary"
                     href={savedOnly ? "/" : "/sell"}
                   >
-                    {savedOnly ? "Browse the warehouse" : "List the first item"}
+                    {savedOnly
+                      ? "Browse the warehouse"
+                      : "Donate the first item"}
                     <ArrowRight size={16} />
                   </Link>
                 )}
@@ -552,12 +506,17 @@ export function Marketplace({
           <HandHeart size={42} />
         </div>
         <div>
-          <div className="eyebrow">SMALL EXCHANGES. REAL IMPACT.</div>
+          <div className="eyebrow">
+            Generosity in action. Impact in every donation.
+          </div>
           <h2>
-            More than a marketplace.
-            <br />A community looking out for each other.
+            More than donated items.
+            <br />A community committed to helping others.
           </h2>
-          <p>Every item shared is another connection made.</p>
+          <p>
+            Every contribution helps provide practical support to individuals
+            and families facing hardship.
+          </p>
         </div>
         <Link href="/how-it-works" className="button button-white">
           See how it works <ArrowRight size={17} />

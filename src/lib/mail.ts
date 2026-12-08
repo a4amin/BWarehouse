@@ -21,7 +21,7 @@ export async function sendEmail(to: string, subject: string, text: string) {
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to,
       subject,
-      text: `${text}\n\nBakhtar Virtual Warehouse\n${process.env.APP_URL || ""}\nCash on collection. Never share your sign-in code.`,
+      text: `${text}\n\nBakhtar Online Warehouse\n${process.env.APP_URL || ""}\nNever share your sign-in code.`,
     });
   } finally {
     mail.close();

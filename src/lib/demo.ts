@@ -1,12 +1,11 @@
 import type { Listing } from "./types";
 // Explicitly labelled design examples. These are never inserted into the database.
-export const demoListings: Listing[] = [
+const examples = [
   {
     id: "sample-sofa",
     title: "A little more room to relax",
     description:
       "A comfortable three-seat sofa in a soft natural fabric. This is an example listing showing how items appear in the warehouse.",
-    price_cents: 12000,
     category: "Furniture",
     condition: "Good",
     suburb: "Narre Warren",
@@ -20,7 +19,6 @@ export const demoListings: Listing[] = [
     title: "Timber & woven accent chair",
     description:
       "A beautifully simple timber chair for a reading corner. This is an example listing only.",
-    price_cents: 4500,
     category: "Furniture",
     condition: "Like new",
     suburb: "Dandenong",
@@ -34,7 +32,6 @@ export const demoListings: Listing[] = [
     title: "Ready for your next ride",
     description:
       "A city bicycle ready for weekend rides. This is an example listing only.",
-    price_cents: 8000,
     category: "Garden & outdoor",
     condition: "Good",
     suburb: "Cranbourne",
@@ -48,7 +45,6 @@ export const demoListings: Listing[] = [
     title: "A brighter bedside",
     description:
       "A compact lamp for a cosy bedroom. This is an example listing only.",
-    price_cents: 0,
     category: "Home & living",
     condition: "Good",
     suburb: "Hallam",
@@ -62,7 +58,6 @@ export const demoListings: Listing[] = [
     title: "Capture something wonderful",
     description:
       "A camera for creative days out. This is an example listing only.",
-    price_cents: 9500,
     category: "Electronics",
     condition: "Good",
     suburb: "Berwick",
@@ -73,11 +68,10 @@ export const demoListings: Listing[] = [
   },
   {
     id: "sample-books",
-    title: "Stories ready for a new home",
+    title: "Notebooks and stationery supplies",
     description:
-      "A small collection of books to share. This is an example listing only.",
-    price_cents: 0,
-    category: "Books & hobbies",
+      "A set of notebooks and stationery supplies to share. This is an example listing only.",
+    category: "Stationaries",
     condition: "Good",
     suburb: "Narre Warren",
     postcode: "3805",
@@ -90,11 +84,10 @@ export const demoListings: Listing[] = [
     title: "Everyday wardrobe favourites",
     description:
       "A selection of clothing with plenty of wear left. This is an example listing only.",
-    price_cents: 2000,
     category: "Clothing",
     condition: "Like new",
-    suburb: "Dandenong",
-    postcode: "3175",
+    suburb: "Parramatta",
+    postcode: "2150",
     images: [
       "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=850&q=85",
     ],
@@ -104,19 +97,24 @@ export const demoListings: Listing[] = [
     title: "A little green for your space",
     description:
       "A healthy indoor plant in a simple pot. This is an example listing only.",
-    price_cents: 1500,
     category: "Garden & outdoor",
     condition: "Good",
-    suburb: "Hampton Park",
-    postcode: "3976",
+    suburb: "Logan Central",
+    postcode: "4114",
     images: [
       "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=850&q=85",
     ],
   },
-].map((item, index) => ({
-  ...item,
-  seller_id: "sample",
-  seller_name: "Example seller",
-  status: "active",
-  created_at: new Date(Date.UTC(2026, 8, 16, 0, index)).toISOString(),
-}));
+];
+
+export function getDemoListings(): Listing[] {
+  const now = Date.now();
+  return examples.map((item, index) => ({
+    ...item,
+    seller_id: "sample",
+    seller_name: "Example donor",
+    status: "active",
+    state: index === 6 ? "NSW" : index === 7 ? "QLD" : "VIC",
+    created_at: new Date(now - index * 4 * 86_400_000).toISOString(),
+  }));
+}

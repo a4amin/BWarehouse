@@ -15,7 +15,7 @@ export const POST = route(async (request) => {
   const purchase = await db().begin(async (sql) => {
     const [listing] =
       await sql`select l.* from warehouse.listings l join warehouse.users u on u.id=l.seller_id where l.id=${input.listing_id} and not u.suspended for update of l`;
-    if (!listing || listing.status !== "active")
+    if (!listing || listing.status !== "active" || listing.price_cents !== 0)
       throw new HttpError(
         409,
         "This item has already been reserved or is no longer available.",
@@ -23,9 +23,9 @@ export const POST = route(async (request) => {
     if (listing.seller_id === user.id)
       throw new HttpError(400, "You cannot reserve your own item.");
     const [created] =
-      await sql`insert into warehouse.purchases(listing_id,buyer_id,seller_id,price_cents,buyer_note) values (${listing.id},${user.id},${listing.seller_id},${listing.price_cents},${input.buyer_note}) returning id`;
+      await sql`insert into warehouse.purchases(listing_id,buyer_id,seller_id,price_cents,buyer_note) values (${listing.id},${user.id},${listing.seller_id},0,${input.buyer_note}) returning id`;
     await sql`update warehouse.listings set status='reserved',updated_at=now() where id=${listing.id}`;
-    await sql`insert into warehouse.notifications(user_id,subject,body) values (${listing.seller_id},'New purchase request',${`${user.name} would like to collect ${listing.title}. Open your sales dashboard to confirm the collection details.`}), (${user.id},'Your request has been sent',${`You requested ${listing.title}. The seller will confirm collection. Payment is cash on collection.`})`;
+    await sql`insert into warehouse.notifications(user_id,subject,body) values (${listing.seller_id},'New collection request',${`${user.name} would like to collect ${listing.title}. Open your donor dashboard to confirm the collection details.`}), (${user.id},'Your request has been sent',${`You requested ${listing.title}. The donor will confirm collection details.`})`;
     return created;
   });
   after(flushNotifications);

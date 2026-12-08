@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { demoListings } from "@/lib/demo";
+import { getListing } from "@/lib/queries";
+import { getDemoListings } from "@/lib/demo";
 import { ItemDetail } from "@/components/item-detail";
 import type { Listing } from "@/lib/types";
 export default async function ItemPage({
@@ -14,7 +14,7 @@ export default async function ItemPage({
   const { id } = await params,
     { preview } = await searchParams;
   if (preview === "1") {
-    const item = demoListings.find((x) => x.id === id);
+    const item = getDemoListings().find((x) => x.id === id);
     if (!item) notFound();
     return <ItemDetail item={item} user={null} demo />;
   }
@@ -24,9 +24,7 @@ export default async function ItemPage({
     error = false;
   try {
     user = await currentUser();
-    [item] = await db()<
-      Listing[]
-    >`select l.*,u.name as seller_name,coalesce((select array_agg('/api/images/'||i.id order by i.created_at) from warehouse.images i where i.listing_id=l.id),'{}') as images from warehouse.listings l join warehouse.users u on u.id=l.seller_id where l.id=${id} and ((l.status='active' and not u.suspended) or l.seller_id=${user?.id || null} or ${user?.role === "superadmin"})`;
+    item = await getListing(id, user);
   } catch {
     error = true;
   }

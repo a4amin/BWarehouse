@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = postgres(process.env.DATABASE_URL, {
   max: 1,
@@ -15,12 +15,13 @@ const sql = postgres(process.env.DATABASE_URL, {
 });
 try {
   await sql.begin(async (tx) => {
-    await tx.unsafe(
-      await readFile(
-        new URL("../database/001_initial.sql", import.meta.url),
-        "utf8",
-      ),
-    );
+    const directory = new URL("../database/", import.meta.url);
+    const migrations = (await readdir(directory))
+      .filter((file) => /^\d+_.*\.sql$/.test(file))
+      .sort();
+    for (const file of migrations) {
+      await tx.unsafe(await readFile(new URL(file, directory), "utf8"));
+    }
     for (const email of (process.env.SUPERADMIN_EMAILS || "")
       .split(",")
       .map((x) => x.trim().toLowerCase())

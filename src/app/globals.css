@@ -369,6 +369,7 @@ h3 {
   color: var(--red);
 }
 .hero-copy > p {
+  max-width: 46ch;
   color: #686d7b;
   font-size: 14px;
   line-height: 1.8;
@@ -616,51 +617,6 @@ h3 {
   font-size: 11px;
   color: #676d7c;
 }
-.input-icon {
-  position: relative;
-}
-.input-icon svg {
-  position: absolute;
-  left: 10px;
-  top: 12px;
-  color: #878c98;
-}
-.input-icon input {
-  padding-left: 33px;
-}
-.free-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  border: 0;
-  background: none;
-  padding: 0;
-  color: #68707e;
-}
-.switch {
-  width: 27px;
-  height: 16px;
-  background: #e1e3e9;
-  border-radius: 12px;
-  margin-left: auto;
-  padding: 2px;
-}
-.switch:after {
-  content: "";
-  display: block;
-  background: white;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  transition: transform 0.2s;
-}
-.free-filter.active .switch {
-  background: var(--green);
-}
-.free-filter.active .switch:after {
-  transform: translateX(11px);
-}
 .share-card {
   background: #f4f5fa;
   border: 1px solid #eceef4;
@@ -795,10 +751,6 @@ h3 {
   font-weight: 600;
   pointer-events: none;
 }
-.free-badge {
-  color: #226047;
-  background: #f1fff4;
-}
 .save-button {
   position: absolute;
   top: 10px;
@@ -817,26 +769,6 @@ h3 {
 }
 .listing-info {
   padding-top: 11px;
-}
-.listing-price {
-  font-family: var(--font-heading);
-  font-size: 19px;
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  color: var(--navy);
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-.listing-price small {
-  font-family: var(--font-body);
-  font-size: 8px;
-  font-weight: 400;
-  color: #9094a0;
-  letter-spacing: 0;
-}
-.free-price {
-  color: var(--green);
 }
 .listing-info h3 {
   font-family: var(--font-body);
@@ -1259,19 +1191,6 @@ h3 {
   letter-spacing: -1px;
   line-height: 1.25;
   margin-bottom: 14px;
-}
-.detail-price {
-  font-size: 32px;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  color: var(--navy);
-  margin-bottom: 17px;
-}
-.detail-price small {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
-  margin-left: 8px;
 }
 .detail-meta {
   display: flex;
@@ -2039,9 +1958,6 @@ tr:last-child td {
   .trust-strip span svg {
     width: 15px;
   }
-  .trust-strip span:nth-child(2) {
-    display: none;
-  }
   .market-section {
     padding-top: 31px;
     padding-bottom: 32px;
@@ -2135,9 +2051,6 @@ tr:last-child td {
   }
   .listing-info {
     padding-top: 9px;
-  }
-  .listing-price {
-    font-size: 18px;
   }
   .listing-info h3 {
     font-size: 11px;
@@ -2236,12 +2149,14 @@ tr:last-child td {
     font-size: 32px;
     margin: 15px 0;
   }
-  .auth-story p,
   .auth-story > svg {
     display: none;
   }
+  .auth-story p {
+    margin-bottom: 0;
+  }
   .auth-story .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
   }
   .auth-form {
     padding: 35px 24px 45px;

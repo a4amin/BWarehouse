@@ -9,7 +9,13 @@ import {
   LoaderCircle,
   CheckCircle2,
 } from "lucide-react";
-import { categories, conditions, type Listing } from "@/lib/types";
+import {
+  categories,
+  conditions,
+  states,
+  stateCodes,
+  type Listing,
+} from "@/lib/types";
 import { api } from "@/lib/client";
 export function ListingForm({ item }: { item?: Listing }) {
   const [images, setImages] = useState(
@@ -50,14 +56,14 @@ export function ListingForm({ item }: { item?: Listing }) {
     e.preventDefault();
     setError("");
     if (!images.length) {
-      setError("Add at least one photo so buyers can see your item.");
+      setError("Add at least one photo so people can see your donation.");
       return;
     }
     const form = new FormData(e.currentTarget);
     const body = {
       title: form.get("title"),
       description: form.get("description"),
-      price_cents: Math.round(Number(form.get("price")) * 100),
+      state: form.get("state"),
       category: form.get("category"),
       condition: form.get("condition"),
       suburb: form.get("suburb"),
@@ -96,7 +102,7 @@ export function ListingForm({ item }: { item?: Listing }) {
   return (
     <main id="main" className="page-shell">
       <div className="breadcrumbs">
-        <Link href="/">Marketplace</Link> /{" "}
+        <Link href="/">Donations</Link> /{" "}
         <Link href="/dashboard">My listings</Link> /{" "}
         {item ? "Edit item" : "List an item"}
       </div>
@@ -205,23 +211,7 @@ export function ListingForm({ item }: { item?: Listing }) {
             </label>
           </div>
           <label className="field">
-            Price (AUD)
-            <input
-              name="price"
-              type="number"
-              min="0"
-              max="100000"
-              step="0.01"
-              defaultValue={item ? item.price_cents / 100 : undefined}
-              placeholder="0.00"
-              required
-            />
-            <small>
-              Enter 0 to give it away for free. Payment is cash on collection.
-            </small>
-          </label>
-          <label className="field">
-            Tell buyers about your item
+            Tell us about your donation
             <textarea
               name="description"
               defaultValue={item?.description}
@@ -231,6 +221,19 @@ export function ListingForm({ item }: { item?: Listing }) {
               rows={5}
               required
             />
+          </label>
+          <label className="field">
+            State
+            <select name="state" defaultValue={item?.state ?? ""} required>
+              <option value="" disabled>
+                Select a state or territory
+              </option>
+              {stateCodes.map((code) => (
+                <option key={code} value={code}>
+                  {states[code]}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="field-row">
             <label className="field">
@@ -258,8 +261,8 @@ export function ListingForm({ item }: { item?: Listing }) {
             </label>
           </div>
           <p className="form-help">
-            Only your suburb and postcode appear publicly. Share an exact
-            collection address privately after a buyer requests the item.
+            Your state, suburb and postcode appear publicly. Share an exact
+            collection address privately after a receiver requests the item.
           </p>
           <button
             className="button button-primary"

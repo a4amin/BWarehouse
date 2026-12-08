@@ -10,7 +10,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { api } from "@/lib/client";
-import { money, type User, type Listing, type Purchase } from "@/lib/types";
+import { type User, type Listing, type Purchase } from "@/lib/types";
 export function Dashboard({ user }: { user: User }) {
   const admin = user.role === "superadmin",
     seller = user.role === "seller";
@@ -115,7 +115,11 @@ export function Dashboard({ user }: { user: User }) {
       <div className="page-heading">
         <div>
           <div className="eyebrow red">
-            {admin ? "SUPERADMIN" : seller ? "SELLER ACCOUNT" : "BUYER ACCOUNT"}
+            {admin
+              ? "SUPERADMIN"
+              : seller
+                ? "DONOR ACCOUNT"
+                : "RECEIVER ACCOUNT"}
           </div>
           <h1>
             {admin
@@ -124,16 +128,16 @@ export function Dashboard({ user }: { user: User }) {
           </h1>
           <p>
             {admin
-              ? "Review listings, track purchases and manage community accounts."
+              ? "Review listings, track collection requests and manage community accounts."
               : seller
-                ? "Manage your listings and help buyers find their next good thing."
+                ? "Manage your listings and coordinate collection with receivers."
                 : "Keep track of the things you’re giving a new home."}
           </p>
         </div>
         <div className="manage-actions" style={{ margin: 0 }}>
           {user.role !== "buyer" && (
             <Link className="button button-primary" href="/sell">
-              <Plus size={16} /> List an item
+              <Plus size={16} /> Donate an item
             </Link>
           )}
           <button
@@ -156,16 +160,17 @@ export function Dashboard({ user }: { user: User }) {
           </div>
           <div className="stat">
             <p>
-              Purchase records{purchases.length === 200 ? " (latest 200)" : ""}
+              Collection requests
+              {purchases.length === 200 ? " (latest 200)" : ""}
             </p>
             <strong>{purchases.length}</strong>
           </div>
           <div className="stat">
-            <p>Buyer accounts</p>
+            <p>Receiver accounts</p>
             <strong>{users.filter((x) => x.role === "buyer").length}</strong>
           </div>
           <div className="stat">
-            <p>Seller accounts</p>
+            <p>Donor accounts</p>
             <strong>{users.filter((x) => x.role === "seller").length}</strong>
           </div>
         </div>
@@ -178,16 +183,16 @@ export function Dashboard({ user }: { user: User }) {
         {(admin
           ? [
               ["listings", "Item listings"],
-              ["purchases", "Purchase list"],
-              ["buyers", "Buyer accounts"],
-              ["sellers", "Seller accounts"],
+              ["purchases", "Collection requests"],
+              ["buyers", "Receiver accounts"],
+              ["sellers", "Donor accounts"],
             ]
           : seller
             ? [
                 ["listings", "My listings"],
-                ["purchases", "Sales & collection"],
+                ["purchases", "Collection requests"],
               ]
-            : [["purchases", "My purchases"]]
+            : [["purchases", "My requests"]]
         ).map(([value, label]) => (
           <button
             role="tab"
@@ -259,7 +264,9 @@ export function Dashboard({ user }: { user: User }) {
                 ]
               : ["requested", "confirmed", "completed", "cancelled"]
             ).map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>
+                {x === "sold" ? "Collected" : x}
+              </option>
             ))}
           </select>
         )}
@@ -315,11 +322,11 @@ export function Dashboard({ user }: { user: User }) {
           </div>
           {!filteredPurchases.length && (
             <Empty
-              title="No purchases to show"
+              title="No collection requests to show"
               text={
                 user.role === "buyer"
                   ? "Find something you love in the warehouse and request to collect it."
-                  : "Purchase requests will appear here when a buyer reserves an item."
+                  : "Collection requests will appear here when a receiver reserves an item."
               }
             />
           )}
@@ -403,9 +410,11 @@ function ListingRow({
       <img src={item.images[0] || "/placeholder.svg"} alt={item.title} />
       <div className="manage-card-content">
         <h3>{item.title}</h3>
-        <span className={`status status-${item.status}`}>{item.status}</span>
+        <span className={`status status-${item.status}`}>
+          {item.status === "sold" ? "Collected" : item.status}
+        </span>
         <p>
-          {money(item.price_cents)} · {item.suburb} ·{" "}
+          {item.suburb}, {item.state} ·{" "}
           {admin ? item.seller_name : item.category}
         </p>
         {item.moderation_note && (
@@ -531,24 +540,21 @@ function PurchaseRow({
       <div className="manage-card-content">
         <h3>{p.title}</h3>
         <span className={`status status-${p.status}`}>{p.status}</span>
+        <p>{new Date(p.created_at).toLocaleDateString("en-AU")}</p>
         <p>
-          {money(p.price_cents)} · Cash on collection ·{" "}
-          {new Date(p.created_at).toLocaleDateString("en-AU")}
-        </p>
-        <p>
-          {seller ? `Buyer: ${p.buyer_name}` : `Seller: ${p.seller_name}`} ·{" "}
+          {seller ? `Receiver: ${p.buyer_name}` : `Donor: ${p.seller_name}`} ·{" "}
           <a href={`mailto:${seller ? p.buyer_email : p.seller_email}`}>
             {seller ? p.buyer_email : p.seller_email}
           </a>
         </p>
         {user.role === "superadmin" && (
           <p>
-            Seller: {p.seller_name} · {p.seller_email}
+            Donor: {p.seller_name} · {p.seller_email}
           </p>
         )}
         {p.buyer_note && (
           <p>
-            <strong>Buyer’s message:</strong> {p.buyer_note}
+            <strong>Receiver’s message:</strong> {p.buyer_note}
           </p>
         )}
         {p.collection_details && (
@@ -572,13 +578,12 @@ function PurchaseRow({
         )}
         {finish && (
           <p className="notice">
-            Confirm that the buyer has collected this item and paid the agreed
-            cash amount (unless free).
+            Confirm that the receiver has collected the donation.
           </p>
         )}
         {cancel && (
           <p className="notice">
-            Cancelling will make this item available to other buyers again.
+            Cancelling will make this item available again.
           </p>
         )}
         <div className="manage-actions">
@@ -617,7 +622,7 @@ function PurchaseRow({
                   : setFinish(true)
               }
             >
-              {finish ? "Confirm collected & paid" : "Mark as collected"}
+              {finish ? "Confirm collection completed" : "Mark as collected"}
             </button>
           )}
           {["requested", "confirmed"].includes(p.status) && (
